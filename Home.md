@@ -1,2 +1,2 @@
-# Dosenbach Lab Processing Piplein
+# Dosenbach Lab Processing Pipeline
 
