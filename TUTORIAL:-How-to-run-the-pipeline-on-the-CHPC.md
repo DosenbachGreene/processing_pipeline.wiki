@@ -14,7 +14,7 @@ The rest of this tutorial assumes you have data on the CHPC to work with.
 
 ## Getting the pipeline
 
-Similar to transferring your data, you also need an apptainer image of the data. You can find an image of the pipeline [TODO here]. Note that each image is versioned by the date and time. It is highly recommended to obtain and use the latest version of the pipeline image as it may contain the latest bug fixes and features.
+Similar to transferring your data, you also need an apptainer image of the data. You can find an image of the pipeline at this location: `/net/10.20.145.45/DOSENBACH03/GMT3/Andrew/apptainer_images`. Note that each image is versioned by date. It is highly recommended to obtain and use the latest version of the pipeline image as it may contain the latest bug fixes and features.
 
 Because the pipeline images are quite large, it is recommended that you store them on the lab group storage. In fact, you may find that other lab members have already copied the same image to the group storage! Try to minimize duplicate images if possible.
 
@@ -90,38 +90,3 @@ Now that we know what a container is. Let's talk about the pipeline container. T
 > [!NOTE]  
 > The rest of this tutorial will use `me_pipeline.sif` as the name of the container. Substitute it with your container's filename.
 
-Let's first take a look inside the container to get a feel for how it works. First, navigate to the location of your container. Then run:
-
-```bash
-module load apptainer
-
-apptainer shell me_pipeline.sif
-```
-
-The first line loads the `apptainer` module so we can call the `apptainer` program.
-
-> [!NOTE]
-> The `module load` command is a part of the CHPC. You can see a full list of available software you can load [here](https://rcifw.github.io/software/software.html).
-
-The second line loads the container and creates a bash shell that we can use to navigate inside it. After running the command you should see the following:
-
-```bash
-Apptainer> 
-```
-
-The prompt change indicates that you are now in the apptainer container. Now let's navigate to `/` and `ls` it:
-
-```bash
-cd /
-ls /
-```
-
-Compare this to the `/` directory outside of your container in another terminal. Notice anything? They are different! As mentioned before, containers are an entirely* isolated environment that brings it's own dependencies to run the packaged application.
-
-I've put entirely with an *, because containers aren't completely isolated. Containers can have mount points that enable the sharing of data between the host OS and the container. Let's take a look at one such mount point:
-
-```bash
-df -h
-```
-
-Notice anything? Depending on where you started your apptainer command. You may notice only one directory or two.
