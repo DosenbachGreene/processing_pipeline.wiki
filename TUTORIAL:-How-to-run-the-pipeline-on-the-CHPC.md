@@ -266,7 +266,7 @@ Then we can submit the job using `sbatch ./structural_pipeline.sh`. When you typ
 > For more details on submitting jobs to SLURM and pricing, please see
 > the [CHPC documentation](https://rcifw.github.io/getting-started/slurm-basics.html).
 
-One useful modification we can make to our script, is that we can add an argument list so we can submit multiple participants in parallel:
+One useful modification we can make to our script, is that we can add an argument input so we can submit multiple participants in parallel:
 
 ```bash
 #!/bin/bash
@@ -305,7 +305,7 @@ sbatch ./structural_pipeline.sh [participant]
 Let's say we have a list of participants stored in a file called `participants.txt`, then we can simply do:
 
 ```bash
-for p in $(cat participants); do sbatch ./structual_pipeline.sh $p; done
+for p in $(cat participants.txt); do sbatch ./structural_pipeline.sh $p; done
 ```
 
 which will run `sbatch` on each participant creating a job for each one. By doing this, you can submit multiple jobs on the SLURM job queue.
