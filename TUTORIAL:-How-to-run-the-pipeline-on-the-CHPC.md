@@ -125,8 +125,6 @@ Now, try running the following command below:
 apptainer run --unsquash --writable /scratch/vanandrew/me_pipeline_20231026.sif -h
 ```
 
-where `me_pipeline.sif` is a path to where you saved the pipeline image.
-
 > [!NOTE]  
 > The `--unsquash` option converts the image to a temporary sandbox, which seems to be necessary for running apptainer images
 > on the CHPC (you will get an error if you do not include it!)
@@ -189,14 +187,17 @@ The rest of this tutorial assumes you will be assuming you are using the BIDS in
 We are able to run the pipeline, but now lets try processing some data. You can download a test dataset I've prepared with the following command:
 
 ```bash
-# First, let's navigate to lab group storage
+# First, let's navigate to lab group storage, replace [your_username] with your actual username!
 cd /scratch/[your_username]
 
 # Now we'll download the test dataset to this directory
 wget -O test_dataset.zip https://wustl.box.com/shared/static/g9oj72bxbr9gaqcyooas3kwcyo2l9qha.zip && unzip test_dataset.zip && rm test_dataset.zip
 ```
 
-This will download a folder called `test_dataset` to `/scratch/[your_username]`.
+This will download a folder called `test_dataset` to `/scratch/[your_username]`, where [your_username] is your username.
+
+> [!NOTE]
+> From here on, I will use my username `vanandrew` in examples. Replace this with your own username on the CHPC!
 
 Now let's talk about binding mounts. When you run a container, it is run in it's own isolated filesystem, which is completely segregated from the host filesystem. So to allow our container to access data on the host, we must use a binding mount.
 
@@ -206,10 +207,10 @@ Binding mounts allow you to share data between the host environment and the cont
 -B [path on host]:[path on container]
 ```
 
-For example, `-B /scratch/[your_username]:/mnt` will make your files under `/scratch/[your_username` on the host, available at `/mnt` on the container. You can add multiple bind mounts by specifying the `-B` flag multiple times. For example:
+For example, `-B /scratch/vanandrew:/mnt` will make your files under `/scratch/vanandrew` on the host, available at `/mnt` on the container. You can add multiple bind mounts by specifying the `-B` flag multiple times. For example:
 
 ```bash
-apptainer run --unsquash --writable -B /scratch/[your_username]:/mnt -B /home/vanandrew/:/root /scratch/vanandrew/me_pipeline_20231026.sif [pipeline options] 
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt -B /home/vanandrew/:/root /scratch/vanandrew/me_pipeline_20231026.sif [pipeline options] 
 ```
 
 > [!NOTE]  
@@ -219,12 +220,84 @@ apptainer run --unsquash --writable -B /scratch/[your_username]:/mnt -B /home/va
 Now that our container can access data on the host. Let's process our test dataset. We can invoke the structural processing with:
 
 ```bash
-apptainer run --unsquash --writable -B /scratch/[your_username]:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset
 ```
 
-Note that when I invoke the pipeline options, I am using paths relative to the container (i.e. `/mnt` not `/scratch/[your_username`) since the pipeline only sees the container's filesystem not the host. Since `/scratch/[your_username]` has been bound to `/mnt`, any files the container writes to `/mnt` will be available under `/scratch/[your_username]`.
+Note that when I invoke the pipeline options, I am using paths relative to the container (i.e. `/mnt` not `/scratch/[your_username`) since the pipeline only sees the container's filesystem not the host. Since `/scratch/vanandrew` has been bound to `/mnt`, any files the container writes to `/mnt` will be available under `/scratch/vanandrew`.
 
-And with this, you can use the `apptainer` pipeline image to run the pipeline just as you would natively. For more details on pipeline operation and options, please see: https://github.com/DosenbachGreene/processing_pipeline#usage.
+And with this, you can use the `apptainer` pipeline image to run the pipeline just as you would natively. For more details on pipeline operation and options, please see: https://github.com/DosenbachGreene/processing_pipeline#usage. In the next section, I'll review some common ways you may be interested in running the pipeline using the `apptainer` syntax.
+
+### Running the pipeline (Examples)
+
+#### BIDS mode
+
+To generate a custom config file, use the `params` subcommand:
+
+```bash
+# This will generate a config file called `config.toml` under `/scratch/vanandrew` on the host
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif params /mnt/config.toml
+
+# open the config.toml file with your favorite text editor and modify it for your usage. 
+
+# we can load the config file in the pipeline using the --config option
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset --config /mnt/config.toml
+```
+
+> [!NOTE]
+> A freesurfer license is needed to run the pipeline.
+> This can be obtained at https://surfer.nmr.mgh.harvard.edu/registration.html
+>
+> You can then specify the license file using the --fs_license flag on the pipeline:
+> ```bash
+> # assuming the license file is at /scratch/vanandrew/license.txt
+> apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset --fs_license /mnt/license.txt
+> ```
+>
+> The below examples don't show this flag for brevity, but it should be included for each command
+> invocation.
+
+Structural pipeline:
+
+```bash
+# this will save the pipeline outputs in the BIDS dataset folder under derivatives/me_pipeline
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset
+
+# this changes the output directory to `/scratch/vanandrew/myoutput`
+mkdir -p /scratch/vanandrew/myoutput  # the directory on host must exist
+# writes the outputs to `/scratch/vanandrew/myoutput/derivatives/me_pipeline`
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/myoutput:/root /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset /root/derivatives/me_pipeline
+
+# this will run a specific participant (note that this is without the sub- prefix)
+# for example, if the participant is called sub-MSCHD02
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset --participant_label MSCHD02
+
+# this will run a specific module (use --help to see the full list of modules)
+# below example will just run freesurfer step
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif structural /mnt/test_dataset --module_start SURFACE_CREATION
+```
+
+Functional pipeline:
+
+```bash
+# similar to the structural pipeline, this will save pipeline outputs in the BIDS dataset folder under derivatives/me_pipeline
+# note that the structural pipeline must be run first
+# the functional pipeline must also use the same output folder as the structural pipeline (so it can find the structural output files in needs
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif functional /mnt/test_dataset
+
+# writes the outputs to `/scratch/vanandrew/myoutput/derivatives/me_pipeline`
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/myoutput:/root /scratch/vanandrew/me_pipeline_20231026.sif functional /mnt/test_dataset /root/derivatives/me_pipeline
+
+# like the structural pipeline, you can also process a specific participant
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif functional /mnt/test_dataset --participant_label MSCHD02
+# and even a specific session using --session_filter
+# below example is when the sessions are called ses-resptest01, ses-resptest02
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif functional /mnt/test_dataset --participant_label MSCHD02 --session_filter resptest01 resptest02
+# you can use regular expressions to use more complex filters
+# below will only process run 01 and 02 of each session
+apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif functional /mnt/test_dataset --participant_label MSCHD02 --regex_filter run-0[1-2]
+```
+
+#### non-BIDS mode
 
 ## Submitting the pipeline as a SLURM job
 
