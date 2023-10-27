@@ -299,6 +299,37 @@ apptainer run --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandre
 
 #### non-BIDS mode
 
+> [!NOTE]
+> Similar to `run_pipeline` above. Use `--fs_license` and specify a freesurfer license file.
+>
+> ```bash
+> apptainer exec --unsquash --writable -B /scratch/vanandrew:/mnt  /scratch/vanandrew/me_pipeline_20231026.sif run_script --fs_license /mnt/license.txt Structural_pp.csh struct.params instructions.params 
+> ```
+>
+> add `--fs_license` to all the commands below
+
+Assuming your DICOM study directories are located at `/scratch/vanandrew`, then:
+
+Structural Pipeline:
+
+```bash
+# because the csh scripts require you to be in the same directory as the data
+# we call bash -c so we can execute two commands
+# first changing to /mnt
+# then invoking the run_script program to run our script
+apptainer exec --unsquash --writable -B /scratch/vanandrew:/mnt  /scratch/vanandrew/me_pipeline_20231026.sif bash -c "cd /mnt; run_script Structural_pp.csh struct.params instructions.params"
+```
+
+Functional Pipeline:
+
+```bash
+# because the csh scripts require you to be in the same directory as the data
+# we call bash -c so we can execute two commands
+# first changing to /mnt
+# then invoking the run_script program to run our script
+apptainer exec --unsquash --writable -B /scratch/vanandrew:/mnt /scratch/vanandrew/me_pipeline_20231026.sif run_script Functional_pp_batch_ME_NORDIC.csh func.params instructions.params 
+```
+
 ## Submitting the pipeline as a SLURM job
 
 So far, we have been doing everything on a login node, but for actual data processing, we actually want to use compute nodes.
