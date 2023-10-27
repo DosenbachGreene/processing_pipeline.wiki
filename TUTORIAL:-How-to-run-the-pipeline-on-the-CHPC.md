@@ -224,6 +224,8 @@ apptainer run --unsquash --writable -B /scratch/[your_username]:/mnt /scratch/va
 
 Note that when I invoke the pipeline options, I am using paths relative to the container (i.e. `/mnt` not `/scratch/[your_username`) since the pipeline only sees the container's filesystem not the host. Since `/scratch/[your_username]` has been bound to `/mnt`, any files the container writes to `/mnt` will be available under `/scratch/[your_username]`.
 
+And with this, you can use the `apptainer` pipeline image to run the pipeline just as you would natively. For more details on pipeline operation and options, please see: https://github.com/DosenbachGreene/processing_pipeline#usage.
+
 ## Submitting the pipeline as a SLURM job
 
 So far, we have been doing everything on a login node, but for actual data processing, we actually want to use compute nodes.
